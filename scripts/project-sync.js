@@ -219,13 +219,13 @@ async function openPullRequestCount(github, issueId) {
   const { node } = await github.graphql(
     `query($issueId: ID!) {
       node(id: $issueId) {
-        ... on Issue { closedByPullRequestsReferences(first: 50, includeClosedPrs: false) { nodes { headRefName } } }
+        ... on Issue { closedByPullRequestsReferences(first: 50, includeClosedPrs: false) { nodes { headRefName state } } }
       }
     }`,
     { issueId },
   );
   const pulls = node?.closedByPullRequestsReferences?.nodes ?? [];
-  return pulls.filter((pr) => !isReleasePullRequest(pr)).length;
+  return pulls.filter((pr) => pr.state === 'OPEN' && !isReleasePullRequest(pr)).length;
 }
 
 async function finishedCards(github, core, cards) {
