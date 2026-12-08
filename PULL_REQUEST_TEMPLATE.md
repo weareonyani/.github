@@ -18,7 +18,7 @@ Closes #
 ## How was it tested?
 
 - [ ] Tests added or updated
-- [ ] Full test suite passes locally
+- [ ] Full CI checks pass locally (see CONTRIBUTING.md)
 - [ ] Manually verified
 
 <!-- Steps, screenshots or recordings. -->
