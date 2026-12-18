@@ -186,7 +186,7 @@ function fakeBoard({ pullRequests = [], associated = [], statuses = {}, stillOpe
     graphql: async (query, vars) => {
       if (query.includes('closedByPullRequestsReferences')) {
         const nodes = [{ headRefName: RELEASE_BRANCH }];
-        if (stillOpen.includes(vars.issueId)) nodes.push({ headRefName: 'feat/next' });
+        if (stillOpen.includes(vars.issueId)) nodes.push({ headRefName: 'feat/next', state: 'OPEN' });
         return { node: { closedByPullRequestsReferences: { nodes } } };
       }
       if (query.includes('pullRequests(states: OPEN')) return { repository: { pullRequests: { nodes: pullRequests } } };
