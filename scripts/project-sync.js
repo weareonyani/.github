@@ -445,6 +445,7 @@ module.exports = {
   currentIteration,
   loadProject,
   setIteration,
+  setSingleSelect,
   run,
   closingReferences,
   closesOnMerge,

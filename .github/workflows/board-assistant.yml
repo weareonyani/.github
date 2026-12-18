@@ -1,0 +1,56 @@
+name: Board assistant
+
+on:
+  schedule:
+    - cron: "0,30,45 * * * *"
+    - cron: "15 0-4,6-23 * * *"
+    - cron: "15 5 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What to run
+        type: choice
+        options: [triage, digest, all]
+        default: all
+      dry_run:
+        description: Log actions without writing anything
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+
+concurrency:
+  group: board-assistant
+  cancel-in-progress: false
+
+jobs:
+  assist:
+    runs-on: [self-hosted, reckot, sync]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/github-script@v8
+        env:
+          ISSUES_TOKEN: ${{ github.token }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '15 5 * * *' && 'all' || 'triage') }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ secrets.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ secrets.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ secrets.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            const assistant = require(`${process.env.GITHUB_WORKSPACE}/scripts/board-assistant.js`);
+            const { createClaude } = require(`${process.env.GITHUB_WORKSPACE}/scripts/claude.js`);
+            await assistant.run({
+              github, context, core,
+              issuesApi: new github.constructor({ auth: process.env.ISSUES_TOKEN }),
+              org: context.repo.owner,
+              projectNumber: 1,
+              mode: process.env.MODE,
+              dryRun: process.env.DRY_RUN === 'true',
+              claude: await createClaude(core, process.env),
+            });
