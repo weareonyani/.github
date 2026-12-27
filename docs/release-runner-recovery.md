@@ -3,7 +3,7 @@
 ## Identify the blocked job
 
 ```sh
-gh api "repos/weareonyani/REPO/actions/runs/RUN_ID/jobs" \
+gh api "repos/weareonyani/REPO/actions/runs/RUN_ID/jobs" --paginate \
   --jq '.jobs[] | {name, status, conclusion, labels, runner_name}'
 gh api orgs/weareonyani/actions/runners --paginate \
   --jq '.runners[] | {name, status, busy, labels: [.labels[].name]}'
