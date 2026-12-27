@@ -29,13 +29,18 @@ active job and start time before assuming the host is down.
 2. On that host, check `uptime`, `df -h /`, `free -m`, and
    `systemctl list-units --all 'actions.runner.*'`. Inspect the exact service
    with `systemctl status UNIT` and `journalctl -u UNIT --since '1 hour ago'`.
-   Check the kernel log for out-of-memory kills, then check disk space and
-   exit reasons before restarting. Keep job logs and runner credentials out
-   of issue comments.
+   Check the kernel log for out-of-memory kills and `/proc/pressure/memory`
+   and `/proc/pressure/io` for sustained contention. An active service with
+   full swap and high I/O pressure can still lose its GitHub connection.
+   Keep job logs and runner credentials out of issue comments.
 3. Restart only the confirmed offline or failed service once the underlying
    problem is addressed. Do not restart a host or a busy runner to clear a
-   queue. If the host cannot be reached, escalate to its owner instead of
-   changing workflow labels or weakening release checks.
+   queue. A failed Android build can leave Gradle or Kotlin processes behind.
+   Before stopping one, confirm its GitHub job is terminal and match the PID's
+   start time, working directory, and service cgroup to that job. Recheck its
+   identity before escalating beyond graceful termination. If the host
+   cannot be reached, escalate to its owner instead of weakening release
+   checks.
 4. Confirm GitHub reports the runner online with the expected labels and a
    queued job starts. Retry only failed jobs whose failure was caused by the
    disconnect; an existing queued job does not need a duplicate run.
