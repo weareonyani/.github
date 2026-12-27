@@ -15,11 +15,11 @@ active job and start time before assuming the host is down.
 
 | Workload | Labels in addition to `self-hosted`, `reckot` |
 | --- | --- |
-| Backend CI and deploy | `backend` |
+| Backend CI | `backend` |
 | Frontend CI | `frontend` |
 | Website and Shortlinks CI and deploy | `general` |
 | Mobile title checks and Play uploads | `mobile` |
-| Frontend deploy and project sync | `sync` |
+| Backend deploy, Frontend deploy and project sync | `sync` |
 
 ## Recover an offline runner
 
